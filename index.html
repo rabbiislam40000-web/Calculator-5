@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" id="pwaManifest">
+  <title>ক্যালকুলেটর অ্যাপ</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231d4ed8'/%3E%3Crect x='18' y='15' width='64' height='22' rx='6' fill='%23ffffff'/%3E%3Ccircle cx='28' cy='52' r='7' fill='%23ffffff'/%3E%3Ccircle cx='50' cy='52' r='7' fill='%23ffffff'/%3E%3Ccircle cx='72' cy='52' r='7' fill='%2338bdf8'/%3E%3Ccircle cx='28' cy='74' r='7' fill='%23ffffff'/%3E%3Ccircle cx='50' cy='74' r='7' fill='%23ffffff'/%3E%3Crect x='65' y='67' width='14' height='14' rx='4' fill='%2322c55e'/%3E%3C/svg%3E">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      height: 100%;
+      max-height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background-color: #f1f5f9;
+      position: fixed;
+      inset: 0;
+    }
+
+    .app-wrapper {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-height: 100dvh;
+      width: 100%;
+      max-width: 550px;
+      margin: 0 auto;
+      background: #ffffff;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+      position: relative;
+      overflow: hidden;
+      padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .top-bar {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 6px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+      gap: 6px;
+    }
+
+    .top-bar h1 {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 5px;
+      flex-wrap: nowrap;
+      justify-content: flex-end;
+    }
+
+    .top-btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .top-btn.active {
+      background: #1d4ed8;
+      border-color: #3b82f6;
+    }
+
+    .top-btn.danger {
+      background: #7f1d1d;
+      border-color: #991b1b;
+    }
+
+    .save-badge {
+      font-size: 11px;
+      color: #4ade80;
+      padding: 2px 12px;
+      background: #0f172a;
+      border-top: 1px solid #1e293b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .tape-container {
+      flex: 1 1 0;
+      min-height: 44px;
+      max-height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: #f8fafc;
+      padding: 5px 10px;
+      border-bottom: 2px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      overscroll-behavior: contain;
+    }
+
+    .tape-item {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 5px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .tape-item.live {
+      background: #eff6ff;
+      border: 1.5px dashed #2563eb;
+    }
+
+    .tape-item.editing {
+      background: #fefce8;
+      border: 1.5px solid #eab308;
+    }
+
+    .tape-text {
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .tape-exp {
+      font-size: 13.5px;
+      color: #334155;
+      font-weight: 600;
+    }
+
+    .tape-res {
+      font-size: 16.5px;
+      color: #1d4ed8;
+      font-weight: 800;
+    }
+
+    .tape-words {
+      font-size: 11px;
+      color: #0f766e;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+
+    .item-btns {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .edit-btn {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .del-btn {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 20px;
+      padding: 0 4px;
+      cursor: pointer;
+    }
+
+    .main-display {
+      background: #ffffff;
+      padding: 5px 12px;
+      border-bottom: 2px solid #cbd5e1;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .exp-wrap-box {
+      width: 100%;
+      max-height: 64px;
+      min-height: 32px;
+      overflow-y: auto;
+      font-size: 23px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.25;
+      word-break: break-word;
+      text-align: left;
+      outline: none;
+      padding: 1px 0;
+      cursor: text;
+    }
+
+    .exp-token {
+      display: inline;
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 0 1px;
+    }
+
+    .exp-token.op-tok {
+      color: #1d4ed8;
+      font-weight: 800;
+    }
+
+    .exp-token.selected {
+      background: #dbeafe;
+      color: #1e3a8a;
+      outline: 2px solid #2563eb;
+    }
+
+    .cursor-caret {
+      display: inline-block;
+      width: 3px;
+      height: 1.15em;
+      background: #dc2626;
+      vertical-align: -0.15em;
+      animation: blinkCaret 1s infinite;
+      margin: 0 1px;
+    }
+
+    @keyframes blinkCaret {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .result-area {
+      text-align: right;
+    }
+
+    .curr-res {
+      font-size: 27px;
+      font-weight: 800;
+      color: #16a34a;
+      line-height: 1.08;
+    }
+
+    .curr-words {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f766e;
+      margin-top: 1px;
+    }
+
+    .keypad-wrap {
+      display: flex;
+      flex-direction: column;
+      flex: 0 0 auto;
+      height: 43dvh;
+      max-height: 43dvh;
+      min-height: 198px;
+      background: #e2e8f0;
+      padding: 6px 8px 8px 8px;
+      gap: 6px;
+      flex-shrink: 0;
+      overflow: hidden;
+      border-bottom: 2px solid #cbd5e1;
+    }
+
+    .keypad {
+      flex: 1 1 0;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(5, 1fr);
+      gap: 5px;
+    }
+
+    .btn {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 21px;
+      font-weight: 700;
+      color: #0f172a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #cbd5e1;
+      min-height: 0;
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+      box-shadow: none;
+      background: #f1f5f9;
+    }
+
+    .btn.op {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #93c5fd;
+      font-size: 23px;
+    }
+
+    .btn.ac {
+      background: #fef2f2;
+      color: #dc2626;
+      border-color: #fca5a5;
+    }
+
+    .btn.eq {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #15803d;
+      font-size: 27px;
+      box-shadow: 0 2px 0 #14532d;
+      width: 100%;
+      height: 42px;
+      flex-shrink: 0;
+    }
+
+    /* হিস্টরি ড্রয়ার */
+    .history-modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      justify-content: center;
+      align-items: flex-end;
+      z-index: 50;
+    }
+
+    .history-modal.open {
+      display: flex;
+    }
+
+    .history-sheet {
+      width: 100%;
+      max-height: 82%;
+      background: #ffffff;
+      border-radius: 16px 16px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sheet-header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sheet-header h2 {
+      font-size: 15px;
+    }
+
+    .close-sheet-btn {
+      background: #334155;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sheet-body {
+      padding: 10px 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .hist-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hist-card-info {
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .hist-time {
+      font-size: 11px;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+
+    .hist-exp {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .hist-res {
+      font-size: 16px;
+      font-weight: 800;
+      color: #1d4ed8;
+    }
+
+    .hist-words {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f766e;
+    }
+
+    .hist-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-wrapper">
+  <div class="top-bar">
+    <h1>ক্যালকুলেটর অ্যাপ</h1>
+    <div class="top-actions">
+      <button class="top-btn active" onclick="toggleHistoryModal(true)">হিস্টরি</button>
+      <button class="top-btn" onclick="toggleLang()">123/১২৩</button>
+      <button class="top-btn" onclick="copyAll()">কপি</button>
+      <button class="top-btn danger" onclick="clearTape()">মুছুন</button>
+    </div>
+  </div>
+
+  <div class="save-badge">
+    <span id="autoSaveStatus">অটো সেভ চালু আছে</span>
+    <span id="histCountBadge">হিস্টরি: ০টি</span>
+  </div>
+
+  <div class="tape-container" id="tapeList" onclick="if(event.target===this)jumpCursorToEnd()"></div>
+
+  <div class="main-display" onclick="handleDisplayEmptyClick(event)">
+    <div id="expBox" class="exp-wrap-box" tabindex="0" onclick="handleExpBoxClick(event)"></div>
+    <div class="result-area" onclick="jumpCursorToEnd()">
+      <div class="curr-res" id="resBox">৳0</div>
+      <div class="curr-words" id="wordsBox">শূন্য টাকা</div>
+    </div>
+  </div>
+
+  <div class="keypad-wrap">
+    <div class="keypad">
+      <button class="btn ac" onclick="clearAll()">AC</button>
+      <button class="btn" onclick="addDot()">.</button>
+      <button class="btn op" onclick="addOp('%')">%</button>
+      <button class="btn op" onclick="addOp('÷')">÷</button>
+
+      <button class="btn" data-n="7" onclick="addNum('7')">7</button>
+      <button class="btn" data-n="8" onclick="addNum('8')">8</button>
+      <button class="btn" data-n="9" onclick="addNum('9')">9</button>
+      <button class="btn op" onclick="addOp('×')">×</button>
+
+      <button class="btn" data-n="4" onclick="addNum('4')">4</button>
+      <button class="btn" data-n="5" onclick="addNum('5')">5</button>
+      <button class="btn" data-n="6" onclick="addNum('6')">6</button>
+      <button class="btn op" onclick="addOp('-')">-</button>
+
+      <button class="btn" data-n="1" onclick="addNum('1')">1</button>
+      <button class="btn" data-n="2" onclick="addNum('2')">2</button>
+      <button class="btn" data-n="3" onclick="addNum('3')">3</button>
+      <button class="btn op" onclick="addOp('+')">+</button>
+
+      <button class="btn" data-n="000" onclick="addNum('000')">000</button>
+      <button class="btn" data-n="00" onclick="addNum('00')">00</button>
+      <button class="btn" data-n="0" onclick="addNum('0')">0</button>
+      <button class="btn ac" onclick="delOne()" title="নির্বাচিত বা আগের অংশ কাটুন">⌫</button>
+    </div>
+    <button class="btn eq" onclick="saveCalc()">=</button>
+  </div>
+
+  <!-- পূর্ণ হিস্টরি প্যানেল -->
+  <div class="history-modal" id="historyModal" onclick="if(event.target===this)toggleHistoryModal(false)">
+    <div class="history-sheet">
+      <div class="sheet-header">
+        <h2>সম্পূর্ণ হিসাব হিস্টরি</h2>
+        <button class="close-sheet-btn" onclick="toggleHistoryModal(false)">বন্ধ করুন ✕</button>
+      </div>
+      <div class="sheet-body" id="historyModalBody"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function initInlineManifest() {
+    try {
+      const iconSvg = encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231d4ed8'/%3E%3Crect x='18' y='15' width='64' height='22' rx='6' fill='%23ffffff'/%3E%3Ccircle cx='28' cy='52' r='7' fill='%23ffffff'/%3E%3Ccircle cx='50' cy='52' r='7' fill='%23ffffff'/%3E%3Ccircle cx='72' cy='52' r='7' fill='%2338bdf8'/%3E%3Ccircle cx='28' cy='74' r='7' fill='%23ffffff'/%3E%3Ccircle cx='50' cy='74' r='7' fill='%23ffffff'/%3E%3Crect x='65' y='67' width='14' height='14' rx='4' fill='%2322c55e'/></svg>");
+      const manifest = {
+        name: "ক্যালকুলেটর অ্যাপ",
+        short_name: "ক্যালকুলেটর",
+        display: "standalone",
+        start_url: "./",
+        background_color: "#f1f5f9",
+        theme_color: "#0f172a",
+        icons: [{ src: "data:image/svg+xml," + iconSvg, sizes: "192x192", type: "image/svg+xml" }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+      const link = document.getElementById("pwaManifest");
+      if (link) link.href = URL.createObjectURL(blob);
+    } catch (e) {}
+  })();
+
+  const safeStorage = (function() {
+    const memoryStore = {};
+    let hasLocal = false;
+    try {
+      const k = '__calc_test__';
+      window.localStorage.setItem(k, '1');
+      window.localStorage.removeItem(k);
+      hasLocal = true;
+    } catch (e) {
+      hasLocal = false;
+    }
+    return {
+      getItem: function(key) {
+        try {
+          if (hasLocal) return window.localStorage.getItem(key);
+        } catch (e) {}
+        return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+      },
+      setItem: function(key, val) {
+        try {
+          if (hasLocal) {
+            window.localStorage.setItem(key, String(val));
+            return;
+          }
+        } catch (e) {}
+        memoryStore[key] = String(val);
+      }
+    };
+  })();
+
+  const STORAGE_KEY = 'bn_calc_app_v10_lifted_bottom_safe';
+  let exp = '';
+  let cursorPos = 0;
+  let selectedCharIdx = null;
+  let bnMode = false;
+  let editingIndex = null;
+  let records = [];
+  let fullHistory = [];
+
+  const bnMap = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+  const bnUnits = [
+    'শূন্য','এক','দুই','তিন','চার','পাঁচ','ছয়','সাত','আট','নয়',
+    'দশ','এগারো','বারো','তেরো','চৌদ্দ','পনেরো','ষোলো','সতেরো','আঠারো','উনিশ',
+    'বিশ','একুশ','বাইশ','তেইশ','চব্বিশ','পঁচিশ','ছাব্বিশ','সাতাশ','আঠাশ','উনত্রিশ',
+    'ত্রিশ','একত্রিশ','বত্রিশ','তেত্রিশ','চৌত্রিশ','পঁয়ত্রিশ','ছত্রিশ','সাঁইত্রিশ','আটত্রিশ','উনচল্লিশ',
+    'চল্লিশ','একচল্লিশ','বিয়াল্লিশ','তেতাল্লিশ','চুয়াল্লিশ','পঁয়তাল্লিশ','ছেচল্লিশ','সাতচল্লিশ','আটচল্লিশ','উনপঞ্চাশ',
+    'পঞ্চাশ','একান্ন','বায়ান্ন','তিপ্পান্ন','চুয়ান্ন','পঞ্চান্ন','ছাপ্পান্ন','সাতান্ন','আটান্ন','উনষাট',
+    'ষাট','একষট্টি','বাষট্টি','তেষট্টি','চৌষট্টি','পঁয়ষট্টি','ছেষট্টি','সাতষট্টি','আটষট্টি','উনসত্তর',
+    'সত্তর','একাত্তর','বাহাত্তর','তিয়াত্তর','চুয়াত্তর','পঁচাত্তর','ছিয়াত্তর','সাতাত্তর','আটাত্তর','উনআশি',
+    'আশি','একাশি','বিরাশি','তিরাশি','চুরাশি','পঁচাশি','ছিয়াশি','সাতাশি','আটাশি','উননব্বই',
+    'নব্বই','একানব্বই','বিরানব্বই','তিরানব্বই','চুরানব্বই','পঁচানব্বই','ছিয়ানব্বই','সাতানব্বই','আটানব্বই','নিরানব্বই'
+  ];
+
+  function loadState() {
+    try {
+      const saved = JSON.parse(safeStorage.getItem(STORAGE_KEY));
+      if (saved) {
+        records = Array.isArray(saved.records) ? saved.records : [];
+        fullHistory = Array.isArray(saved.fullHistory) ? saved.fullHistory : [...records];
+        exp = typeof saved.exp === 'string' ? saved.exp : '';
+        bnMode = Boolean(saved.bnMode);
+        cursorPos = exp.length;
+      }
+    } catch (e) {}
+  }
+
+  function autoSave(labelText) {
+    try {
+      safeStorage.setItem(STORAGE_KEY, JSON.stringify({
+        records,
+        fullHistory,
+        exp,
+        cursorPos,
+        bnMode
+      }));
+      const statusEl = document.getElementById('autoSaveStatus');
+      if (statusEl) {
+        statusEl.textContent = labelText || 'অটো সেভ সম্পন্ন';
+      }
+    } catch (e) {}
+  }
+
+  function formatNowTime() {
+    const d = new Date();
+    return d.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function twoDigitToBn(n) {
+    n = Math.floor(n);
+    if (n < 100) return bnUnits[n];
+    return String(n);
+  }
+
+  function numberToBanglaTaka(num) {
+    if (typeof num !== 'number' || !isFinite(num)) return '';
+    if (num === 0) return 'শূন্য টাকা';
+    const isNeg = num < 0;
+    const absVal = Math.abs(num);
+    let intPart = Math.floor(absVal);
+    const decPart = Math.round((absVal - intPart) * 100) / 100;
+
+    let parts = [];
+    const crore = Math.floor(intPart / 10000000);
+    intPart %= 10000000;
+    const lakh = Math.floor(intPart / 100000);
+    intPart %= 100000;
+    const thousand = Math.floor(intPart / 1000);
+    intPart %= 1000;
+    const hundred = Math.floor(intPart / 100);
+    const rem = intPart % 100;
+
+    if (crore > 0) parts.push(twoDigitToBn(crore) + ' কোটি');
+    if (lakh > 0) parts.push(twoDigitToBn(lakh) + ' লাখ');
+    if (thousand > 0) parts.push(twoDigitToBn(thousand) + ' হাজার');
+    if (hundred > 0) parts.push(bnUnits[hundred] + ' শত');
+    if (rem > 0) parts.push(twoDigitToBn(rem));
+
+    let text = (parts.length ? parts.join(' ') : 'শূন্য') + ' টাকা';
+    if (decPart > 0) {
+      const poisha = Math.round(decPart * 100);
+      text += ' ' + twoDigitToBn(poisha) + ' পয়সা';
+    }
+    return (isNeg ? 'মাইনাস ' : '') + text;
+  }
+
+  function toLang(str) {
+    if (!bnMode) return str;
+    return String(str).replace(/\d/g, d => bnMap[d]);
+  }
+
+  function formatMoney(num) {
+    if (typeof num !== 'number' || !isFinite(num)) return 'ত্রুটি';
+    const isNeg = num < 0;
+    const absVal = Math.round((Math.abs(num) + Number.EPSILON) * 100) / 100;
+    const formatted = absVal.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    return (isNeg ? '-৳' : '৳') + toLang(formatted);
+  }
+
+  function applyKeypadLang() {
+    document.querySelectorAll('.btn[data-n]').forEach(b => {
+      b.textContent = toLang(b.getAttribute('data-n'));
+    });
+  }
+
+  function toggleLang() {
+    bnMode = !bnMode;
+    applyKeypadLang();
+    autoSave('ভাষা সেভ হয়েছে');
+    render();
+  }
+
+  function clickAtChar(event, idx) {
+    if (event) event.stopPropagation();
+    if (!exp.length) return;
+    const clamped = Math.max(0, Math.min(exp.length - 1, idx));
+    selectedCharIdx = clamped;
+    cursorPos = clamped + 1;
+    render();
+  }
+
+  function jumpCursorToEnd() {
+    selectedCharIdx = null;
+    cursorPos = exp.length;
+    render();
+  }
+
+  function handleExpBoxClick(event) {
+    if (!event.target.classList.contains('exp-token')) {
+      jumpCursorToEnd();
+    }
+  }
+
+  function handleDisplayEmptyClick(event) {
+    if (!event.target.classList.contains('exp-token')) {
+      jumpCursorToEnd();
+    }
+  }
+
+  function insertAtCursor(textToInsert) {
+    if (selectedCharIdx !== null && selectedCharIdx >= 0 && selectedCharIdx < exp.length) {
+      exp = exp.slice(0, selectedCharIdx) + textToInsert + exp.slice(selectedCharIdx + 1);
+      cursorPos = selectedCharIdx + textToInsert.length;
+      selectedCharIdx = null;
+      autoSave('নির্বাচিত জায়গা এডিট হয়েছে');
+      render();
+      return;
+    }
+
+    cursorPos = Math.max(0, Math.min(exp.length, cursorPos));
+    exp = exp.slice(0, cursorPos) + textToInsert + exp.slice(cursorPos);
+    cursorPos += textToInsert.length;
+    autoSave('নির্বাচিত জায়গায় যুক্ত হয়েছে');
+    render();
+  }
+
+  function addNum(n) {
+    insertAtCursor(n);
+  }
+
+  function addDot() {
+    const before = exp.slice(0, cursorPos);
+    const currentNumPart = before.split(/[\+\-\×\÷\%]/).pop();
+    if (currentNumPart.includes('.')) return;
+    const toAdd = currentNumPart === '' ? '0.' : '.';
+    insertAtCursor(toAdd);
+  }
+
+  function addOp(op) {
+    if (selectedCharIdx !== null && exp[selectedCharIdx]) {
+      const ch = exp[selectedCharIdx];
+      if (['+', '-', '×', '÷', '%'].includes(ch)) {
+        exp = exp.slice(0, selectedCharIdx) + op + exp.slice(selectedCharIdx + 1);
+        cursorPos = selectedCharIdx + 1;
+        selectedCharIdx = null;
+        autoSave('চিহ্ন বদলে সেভ হয়েছে');
+        render();
+        return;
+      }
+    }
+
+    cursorPos = Math.max(0, Math.min(exp.length, cursorPos));
+    const prevChar = cursorPos > 0 ? exp[cursorPos - 1] : '';
+    if (['+', '-', '×', '÷', '%'].includes(prevChar)) {
+      exp = exp.slice(0, cursorPos - 1) + op + exp.slice(cursorPos);
+      autoSave('চিহ্ন আপডেট হয়েছে');
+      render();
+      return;
+    }
+    if (exp === '' && op !== '-') return;
+    insertAtCursor(op);
+  }
+
+  function delOne() {
+    if (selectedCharIdx !== null && selectedCharIdx >= 0 && selectedCharIdx < exp.length) {
+      exp = exp.slice(0, selectedCharIdx) + exp.slice(selectedCharIdx + 1);
+      cursorPos = selectedCharIdx;
+      selectedCharIdx = null;
+      autoSave('নির্বাচিত অংশ মুছে ফেলা হয়েছে');
+      render();
+      return;
+    }
+
+    if (cursorPos > 0 && exp.length > 0) {
+      exp = exp.slice(0, cursorPos - 1) + exp.slice(cursorPos);
+      cursorPos--;
+      autoSave('একটি অক্ষর মুছে ফেলা হয়েছে');
+      render();
+    }
+  }
+
+  function clearAll() {
+    exp = '';
+    cursorPos = 0;
+    selectedCharIdx = null;
+    editingIndex = null;
+    autoSave('বর্তমান হিসাব পরিষ্কার হয়েছে');
+    render();
+  }
+
+  function clearTape() {
+    records = [];
+    editingIndex = null;
+    autoSave('টেপ পরিষ্কার হয়েছে');
+    render();
+  }
+
+  function evaluateExpression(raw) {
+    if (!raw || !raw.trim()) return 0;
+    let cleaned = raw
+      .replace(/×/g, '*')
+      .replace(/÷/g, '/')
+      .replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
+    cleaned = cleaned.replace(/[\+\-\*\/\.]+$/, '');
+    if (!cleaned) return 0;
+    if (!/^[0-9+\-*/().\s]+$/.test(cleaned)) return null;
+    try {
+      const val = Function('"use strict"; return (' + cleaned + ')')();
+      return typeof val === 'number' && isFinite(val) ? val : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveCalc() {
+    const trimmed = exp.trim();
+    if (!trimmed) return;
+    const val = evaluateExpression(trimmed);
+    if (val === null) return;
+
+    const entry = {
+      exp: trimmed,
+      res: val,
+      words: numberToBanglaTaka(val),
+      time: formatNowTime()
+    };
+
+    if (editingIndex !== null && records[editingIndex]) {
+      records[editingIndex] = entry;
+      editingIndex = null;
+    } else {
+      records.push(entry);
+    }
+    fullHistory.unshift(entry);
+    if (fullHistory.length > 200) fullHistory.pop();
+
+    exp = String(Math.round((val + Number.EPSILON) * 100) / 100);
+    cursorPos = exp.length;
+    selectedCharIdx = null;
+    autoSave('হিসাব সংরক্ষিত হয়েছে');
+    render();
+  }
+
+  function editTapeRecord(idx) {
+    const item = records[idx];
+    if (!item) return;
+    exp = item.exp;
+    cursorPos = exp.length;
+    selectedCharIdx = null;
+    editingIndex = idx;
+    autoSave('এডিট মোড চালু');
+    render();
+  }
+
+  function deleteTapeRecord(idx) {
+    records.splice(idx, 1);
+    if (editingIndex === idx) editingIndex = null;
+    autoSave('আইটেম মুছে ফেলা হয়েছে');
+    render();
+  }
+
+  function loadFromFullHistory(idx) {
+    const item = fullHistory[idx];
+    if (!item) return;
+    exp = item.exp;
+    cursorPos = exp.length;
+    selectedCharIdx = null;
+    toggleHistoryModal(false);
+    autoSave('হিস্ট্রি থেকে লোড হয়েছে');
+    render();
+  }
+
+  function deleteFullHistory(idx) {
+    fullHistory.splice(idx, 1);
+    autoSave('হিস্ট্রি থেকে মুছে ফেলা হয়েছে');
+    renderHistoryModal();
+    render();
+  }
+
+  function copyAll() {
+    const val = evaluateExpression(exp);
+    const lines = records.map(r => `${toLang(r.exp)} = ${formatMoney(r.res)} (${r.words})`);
+    if (exp.trim() && val !== null) {
+      lines.push(`${toLang(exp)} = ${formatMoney(val)} (${numberToBanglaTaka(val)})`);
+    }
+    const text = lines.join('\n') || formatMoney(val || 0);
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
+    autoSave('কপি সম্পন্ন হয়েছে');
+  }
+
+  function toggleHistoryModal(open) {
+    const modal = document.getElementById('historyModal');
+    if (!modal) return;
+    if (open) {
+      renderHistoryModal();
+      modal.classList.add('open');
+    } else {
+      modal.classList.remove('open');
+    }
+  }
+
+  function renderHistoryModal() {
+    const body = document.getElementById('historyModalBody');
+    if (!body) return;
+    if (!fullHistory.length) {
+      body.innerHTML = '<div style="text-align:center;color:#64748b;padding:24px;font-size:13px;">এখনও কোনো হিসাব সংরক্ষিত নেই।</div>';
+      return;
+    }
+    body.innerHTML = fullHistory.map((item, idx) => `
+      <div class="hist-card">
+        <div class="hist-card-info" onclick="loadFromFullHistory(${idx})">
+          <div class="hist-time">${toLang(item.time || '')}</div>
+          <div class="hist-exp">${toLang(item.exp)}</div>
+          <div class="hist-res">= ${formatMoney(item.res)}</div>
+          <div class="hist-words">${item.words}</div>
+        </div>
+        <div class="hist-actions">
+          <button class="edit-btn" onclick="loadFromFullHistory(${idx})">ব্যবহার</button>
+          <button class="del-btn" onclick="deleteFullHistory(${idx})">×</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderExpTokens() {
+    const box = document.getElementById('expBox');
+    if (!box) return;
+    if (!exp.length) {
+      box.innerHTML = '<span class="cursor-caret"></span>';
+      return;
+    }
+    let html = '';
+    for (let i = 0; i < exp.length; i++) {
+      if (i === cursorPos && selectedCharIdx === null) {
+        html += '<span class="cursor-caret"></span>';
+      }
+      const ch = exp[i];
+      const isOp = ['+', '-', '×', '÷', '%'].includes(ch);
+      const isSel = selectedCharIdx === i;
+      html += `<span class="exp-token${isOp ? ' op-tok' : ''}${isSel ? ' selected' : ''}" onclick="clickAtChar(event, ${i})">${toLang(ch)}</span>`;
+    }
+    if (cursorPos >= exp.length && selectedCharIdx === null) {
+      html += '<span class="cursor-caret"></span>';
+    }
+    box.innerHTML = html;
+  }
+
+  function render() {
+    const val = evaluateExpression(exp);
+    const resBox = document.getElementById('resBox');
+    const wordsBox = document.getElementById('wordsBox');
+    const badge = document.getElementById('histCountBadge');
+    const tapeList = document.getElementById('tapeList');
+
+    if (badge) {
+      badge.textContent = `হিস্টরি: ${toLang(fullHistory.length)}টি`;
+    }
+
+    if (val === null) {
+      resBox.textContent = 'ত্রুটি';
+      wordsBox.textContent = 'সঠিক সংখ্যা লিখুন';
+    } else {
+      resBox.textContent = formatMoney(val);
+      wordsBox.textContent = numberToBanglaTaka(val);
+    }
+
+    renderExpTokens();
+
+    let tapeHtml = records.map((item, idx) => `
+      <div class="tape-item${editingIndex === idx ? ' editing' : ''}">
+        <div class="tape-text" onclick="editTapeRecord(${idx})">
+          <div class="tape-exp">${toLang(item.exp)}</div>
+          <div class="tape-res">= ${formatMoney(item.res)}</div>
+          <div class="tape-words">${item.words}</div>
+        </div>
+        <div class="item-btns">
+          <button class="edit-btn" onclick="editTapeRecord(${idx})">এডিট</button>
+          <button class="del-btn" onclick="deleteTapeRecord(${idx})">×</button>
+        </div>
+      </div>
+    `).join('');
+
+    if (exp.trim() && val !== null) {
+      tapeHtml += `
+        <div class="tape-item live">
+          <div class="tape-text">
+            <div class="tape-exp">${toLang(exp)}</div>
+            <div class="tape-res">= ${formatMoney(val)}</div>
+            <div class="tape-words">${numberToBanglaTaka(val)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    tapeList.innerHTML = tapeHtml;
+    tapeList.scrollTop = tapeList.scrollHeight;
+  }
+
+  loadState();
+  applyKeypadLang();
+  render();
+</script>
+</body>
+</html>
